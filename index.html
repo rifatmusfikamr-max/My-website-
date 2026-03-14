@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বেকারত্ব মুক্ত বাংলাদেশ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #059669;
+            --primary-hover: #047857;
+            --dark-bg: #111827;
+            --card-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --bg-color: #f3f4f6;
+            --danger: #dc2626;
+            --bkash: #e2136e;
+            --nagad: #f97316;
+            --rocket: #8b5cf6;
+            --whatsapp: #25D366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: var(--bg-color); color: var(--text-main); }
+        button { font-family: inherit; cursor: pointer; transition: all 0.3s ease; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .hidden { display: none !important; }
+        
+        /* Login Page */
+        #loginPage { height: 100vh; background: linear-gradient(135deg, var(--dark-bg), #1e293b); display: flex; justify-content: center; align-items: center; }
+        .login-box { background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 380px; text-align: center; }
+        .login-box h2 { color: var(--text-main); margin-bottom: 20px; font-weight: 700; font-size: 24px; }
+        .input-group { position: relative; margin-bottom: 20px; }
+        .input-group i { position: absolute; left: 15px; top: 14px; color: var(--text-muted); }
+        .login-box input { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; outline: none; }
+        .login-box input:focus { border-color: var(--primary-color); }
+        .login-btn { width: 100%; padding: 12px; background: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+        .login-btn:hover { background: var(--primary-hover); }
+        #msg { color: var(--danger); margin-bottom: 15px; font-size: 14px; min-height: 20px; }
+
+        /* Header */
+        header { background: var(--card-bg); box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 100; }
+        .header-content { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; }
+        .logo { font-size: 22px; font-weight: 700; color: var(--primary-color); display: flex; align-items: center; gap: 8px; }
+        .header-right { display: flex; align-items: center; gap: 20px; }
+        .admin-badge { background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; display: none; }
+        .cart-icon { position: relative; font-size: 24px; color: var(--text-main); cursor: pointer; padding: 5px; }
+        .cart-badge { position: absolute; top: -5px; right: -8px; background: var(--danger); color: white; font-size: 12px; font-weight: bold; width: 20px; height: 20px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+
+        /* Sections */
+        .section-title { text-align: center; margin: 50px 0 30px; font-size: 28px; font-weight: 700; color: var(--text-main); position: relative; }
+        .section-title::after { content: ''; width: 60px; height: 4px; background: var(--primary-color); position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); border-radius: 2px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; margin-bottom: 50px; }
+
+        /* Dynamic Cards */
+        .product-card { background: var(--card-bg); border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.3s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(0,0,0,0.1); }
+        .product-img { width: 100%; height: 200px; object-fit: cover; }
+        .product-info { padding: 20px; text-align: center; }
+        .product-title { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+        .product-price { color: var(--primary-color); font-size: 20px; font-weight: 700; margin-bottom: 5px; }
+        .product-delivery { font-size: 14px; color: var(--text-muted); margin-bottom: 15px; }
+        .add-cart-btn { width: 100%; padding: 10px; background: var(--primary-color); color: white; border: none; border-radius: 8px; font-weight: 600; }
+        .job-btn { background: var(--whatsapp); margin-top: 10px; } 
+        .job-btn:hover { background: #1ebe57; }
+
+        /* Sidebar Cart Panel */
+        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .cart-overlay.active { opacity: 1; visibility: visible; }
+        .cart-panel { position: fixed; top: 0; right: -400px; width: 100%; max-width: 400px; height: 100%; background: var(--card-bg); z-index: 1000; transition: right 0.3s ease; display: flex; flex-direction: column; box-shadow: -5px 0 15px rgba(0,0,0,0.1); }
+        .cart-panel.active { right: 0; }
+        .cart-header { padding: 20px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .close-cart { background: none; border: none; font-size: 20px; color: var(--text-muted); cursor: pointer; }
+        .cart-body { padding: 20px; flex-grow: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e5e7eb; padding: 15px 0; }
+        .cart-item-info h4 { font-size: 16px; margin-bottom: 5px; }
+        .cart-item-info p { color: var(--primary-color); font-weight: bold; }
+        .cart-item-info span { font-size: 12px; color: var(--text-muted); font-weight: normal; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; }
+        .qty-btn { background: #f3f4f6; border: none; width: 25px; height: 25px; border-radius: 50%; font-weight: bold; }
+        .cart-footer { padding: 20px; border-top: 1px solid #e5e7eb; background: #f9fafb; }
+        .cart-total { display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+        
+        /* Address Box */
+        .address-box { margin-bottom: 15px; text-align: left; }
+        .address-box label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; color: var(--text-main); }
+        .address-box textarea { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-family: inherit; font-size: 14px; outline: none; resize: none; }
+        .address-box textarea:focus { border-color: var(--primary-color); }
+
+        .payment-methods { display: flex; gap: 10px; }
+        .pay-btn { flex: 1; padding: 12px 0; color: white; border: none; border-radius: 8px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .pay-btn.bk { background: var(--bkash); }
+        .pay-btn.ng { background: var(--nagad); }
+        .pay-btn.rc { background: var(--rocket); }
+
+        /* Floating Add Button & Modal */
+        .fab { position: fixed; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--primary-color); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; box-shadow: 0 5px 15px rgba(5, 150, 105, 0.4); cursor: pointer; z-index: 90; transition: transform 0.2s; }
+        .fab:hover { transform: scale(1.1); }
+        
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+        .modal { background: white; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; text-align: left; }
+        .modal h3 { margin-bottom: 15px; text-align: center; }
+        .modal input, .modal select { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; font-family: inherit; font-size:15px; }
+        .modal-btns { display: flex; gap: 10px; }
+        .modal-btns button { flex: 1; padding: 12px; border: none; border-radius: 6px; font-weight: bold; }
+        .btn-cancel { background: #f3f4f6; color: #374151; }
+        .btn-submit { background: var(--primary-color); color: white; }
+
+        /* Toast */
+        #toast { position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%); background: var(--text-main); color: white; padding: 12px 25px; border-radius: 30px; font-size: 14px; transition: bottom 0.3s ease; z-index: 9999; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        #toast.show { bottom: 30px; }
+
+        footer { background: var(--dark-bg); color: white; text-align: center; padding: 25px 20px; margin-top: 50px; }
+        .logout-btn { background: transparent; border: 1px solid white; color: white; padding: 5px 15px; border-radius: 5px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div id="toast">ম্যাসেজ</div>
+
+    <section id="loginPage">
+        <div class="login-box">
+            <div class="logo" style="justify-content: center; margin-bottom: 10px; font-size: 28px;">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+            <h2>বেকারত্ব মুক্ত বাংলাদেশ</h2>
+            <div id="msg"></div>
+            
+            <div class="input-group">
+                <i class="fa-solid fa-phone"></i>
+                <input type="text" id="phone" placeholder="মোবাইল নাম্বার দিন">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="pass" placeholder="পাসওয়ার্ড দিন">
+            </div>
+            
+            <button class="login-btn" onclick="login()">প্রবেশ করুন</button>
+            <p style="font-size: 12px; color: var(--text-muted);">
+                (প্রথমবার হলে নিজে নিজেই অ্যাকাউন্ট তৈরি হবে)
+            </p>
+        </div>
+    </section>
+
+    <section id="site" class="hidden">
+        <header>
+            <div class="container header-content">
+                <div class="logo">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <span>বেকারত্ব মুক্ত বিডি</span>
+                </div>
+                <div class="header-right">
+                    <span id="adminBadge" class="admin-badge">Admin</span>
+                    <div class="cart-icon" onclick="toggleCart()">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge" id="cartCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="container">
+            <h2 class="section-title">কাজের সুযোগ</h2>
+            <div class="grid" id="jobsGrid"></div>
+
+            <h2 class="section-title">আমাদের মার্কেটপ্লেস</h2>
+            <div class="grid" id="productsGrid"></div>
+        </div>
+
+        <div class="fab" onclick="openUploadModal()">
+            <i class="fa-solid fa-plus"></i>
+        </div>
+
+        <footer>
+            <div class="container">
+                <p>&copy; 2026 বেকারত্ব মুক্ত বাংলাদেশ। সর্বস্বত্ব সংরক্ষিত।</p>
+                <button class="logout-btn" onclick="logout()">লগআউট করুন</button>
+            </div>
+        </footer>
+    </section>
+
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-panel" id="cartPanel">
+        <div class="cart-header">
+            <h3><i class="fa-solid fa-basket-shopping"></i> আপনার কার্ট</h3>
+            <button class="close-cart" onclick="toggleCart()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="cart-body" id="cartBody"></div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>সর্বমোট (ডেলিভারিসহ):</span>
+                <span id="cartTotalValue">৳০</span>
+            </div>
+            
+            <div class="address-box">
+                <label for="deliveryAddress">ডেলিভারি ঠিকানা:</label>
+                <textarea id="deliveryAddress" placeholder="আপনার সম্পূর্ণ ঠিকানা (যেমন: সদর রোড, পঞ্চগড়) লিখুন..." rows="2"></textarea>
+            </div>
+
+            <p style="text-align:center; font-size:12px; margin-bottom:10px; color:var(--text-muted)">পেমেন্ট মাধ্যম সিলেক্ট করুন</p>
+            <div class="payment-methods">
+                <button class="pay-btn bk" onclick="pay('bKash')"><i class="fa-solid fa-wallet"></i> bKash</button>
+                <button class="pay-btn ng" onclick="pay('Nagad')"><i class="fa-solid fa-money-bill-wave"></i> Nagad</button>
+                <button class="pay-btn rc" onclick="pay('Rocket')"><i class="fa-solid fa-rocket"></i> Rocket</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="uploadModal">
+        <div class="modal">
+            <h3>নতুন পোস্ট তৈরি করুন</h3>
+            <select id="postType" onchange="toggleFields()">
+            </select>
+            <input type="text" id="postTitle" placeholder="কাজের নাম বা পণ্যের নাম">
+            <input type="number" id="postPrice" placeholder="বেতন বা দাম (৳)">
+            
+            <input type="text" id="postWhatsapp" placeholder="হোয়াটসঅ্যাপ নাম্বার দিন (কাজের জন্য)" style="display:none;">
+            
+            <input type="number" id="postDeliveryCharge" placeholder="ডেলিভারি চার্জ (৳)" style="display:none;">
+            
+            <label style="display:block; margin-bottom:5px; font-size:14px; color:var(--text-muted);">গ্যালারি থেকে ছবি দিন:</label>
+            <input type="file" id="postImage" accept="image/*">
+            
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeUploadModal()">বাতিল</button>
+                <button class="btn-submit" onclick="savePost()">পোস্ট করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Utilities ---
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.classList.add("show");
+            setTimeout(() => { toast.classList.remove("show"); }, 3000);
+        }
+
+        // --- Database (LocalStorage) ---
+        let productsData = JSON.parse(localStorage.getItem('bdProducts')) || [
+            { id: 1, name: "স্মার্ট ওয়াচ X-Pro", price: 1500, deliveryCharge: 60, img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=300" },
+            { id: 2, name: "গেমিং হেডফোন", price: 900, deliveryCharge: 50, img: "https://images.unsplash.com/photo-1618366712010-f4ae9c647dcb?w=300" }
+        ];
+
+        // ডামি ডাটাতে হোয়াটসঅ্যাপ নাম্বার যুক্ত করা হলো
+        let jobsData = JSON.parse(localStorage.getItem('bdJobs')) || [
+            { id: 1, name: "ডাটা এন্ট্রি / টাইপিং", price: 5000, whatsapp: "01794909525", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=300" },
+            { id: 2, name: "ডেলিভারি ম্যান আবশ্যক", price: 8000, whatsapp: "01794909525", img: "https://images.unsplash.com/photo-1555421689-491a97ff2040?w=300" }
+        ];
+
+        let cart = [];
+
+        // --- Auth System ---
+        function login() {
+            let p = document.getElementById("phone").value;
+            let pass = document.getElementById("pass").value;
+
+            if(p == "" || pass == "") {
+                document.getElementById("msg").innerText = "দয়া করে তথ্য দিন!";
+                return;
+            }
+
+            if(p === "01794909525" && pass === "admin") {
+                localStorage.setItem("userRole", "admin");
+                showToast("অ্যাডমিন হিসেবে লগইন সফল!");
+            } else {
+                localStorage.setItem("userRole", "user");
+                showToast("লগইন সফল হয়েছে!");
+            }
+
+            enterSite();
+        }
+
+        if(localStorage.getItem("userRole")) {
+            enterSite();
+        }
+
+        function enterSite() {
+            document.getElementById("loginPage").classList.add("hidden");
+            document.getElementById("site").classList.remove("hidden");
+            
+            if(localStorage.getItem("userRole") === "admin") {
+                document.getElementById("adminBadge").style.display = "block";
+            } else {
+                document.getElementById("adminBadge").style.display = "none";
+            }
+
+            loadData();
+        }
+
+        function logout() {
+            localStorage.removeItem("userRole");
+            location.reload();
+        }
+
+        // --- Render Data ---
+        function loadData() {
+            let pBox = document.getElementById("productsGrid");
+            pBox.innerHTML = "";
+            productsData.forEach((p, i) => {
+                let deliveryText = (p.deliveryCharge && p.deliveryCharge > 0) ? `ডেলিভারি চার্জ: ৳${p.deliveryCharge}` : `ফ্রি ডেলিভারি`;
+                pBox.innerHTML += `
+                <div class="product-card">
+                    <img src="${p.img}" class="product-img" alt="${p.name}">
+                    <div class="product-info">
+                        <h3 class="product-title">${p.name}</h3>
+                        <div class="product-price">৳${p.price}</div>
+                        <div class="product-delivery"><i class="fa-solid fa-truck"></i> ${deliveryText}</div>
+                        <button class="add-cart-btn" onclick="addCart(${i})">
+                            <i class="fa-solid fa-cart-plus"></i> কার্টে যোগ করুন
+                        </button>
+                    </div>
+                </div>`;
+            });
+
+            let jBox = document.getElementById("jobsGrid");
+            jBox.innerHTML = "";
+            jobsData.forEach((j) => {
+                jBox.innerHTML += `
+                <div class="product-card">
+                    <img src="${j.img}" class="product-img" alt="${j.name}">
+                    <div class="product-info">
+                        <h3 class="product-title">${j.name}</h3>
+                        <div class="product-price" style="margin-bottom:0;">বেতন: ৳${j.price}</div>
+                        <button class="add-cart-btn job-btn" onclick="contactJob('${j.whatsapp}', '${j.name}')">
+                            <i class="fa-brands fa-whatsapp" style="font-size:16px;"></i> হোয়াটসঅ্যাপে যোগাযোগ 
+                        </button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        // কাজের জন্য হোয়াটসঅ্যাপে যোগাযোগ করার ফাংশন
+        function contactJob(whatsappNum, jobName) {
+            if(!whatsappNum || whatsappNum === 'undefined') {
+                alert('এই কাজটিতে যোগাযোগের কোনো নাম্বার দেওয়া নেই।');
+                return;
+            }
+            let text = `হ্যালো, আমি "বেকারত্ব মুক্ত বাংলাদেশ" ওয়েবসাইট থেকে '${jobName}' কাজটি করার জন্য যোগাযোগ করছি। বিস্তারিত জানতে চাই।`;
+            window.open(`https://wa.me/88${whatsappNum}?text=${encodeURIComponent(text)}`);
+        }
+
+        // --- Upload System ---
+        function openUploadModal() {
+            document.getElementById("uploadModal").classList.add("active");
+            
+            let selectBox = document.getElementById("postType");
+            if(localStorage.getItem("userRole") === "admin") {
+                selectBox.innerHTML = `
+                    <option value="job">কাজের সুযোগ (Job)</option>
+                    <option value="product">পণ্য বিক্রি (Product)</option>
+                `;
+            } else {
+                // পাবলিক ইউজাররাও এখন কাজ পোস্ট করতে পারবে
+                selectBox.innerHTML = `<option value="job">কাজের সুযোগ (Job)</option>`;
+            }
+
+            document.getElementById("postTitle").value = "";
+            document.getElementById("postPrice").value = "";
+            document.getElementById("postWhatsapp").value = "";
+            document.getElementById("postDeliveryCharge").value = "";
+            document.getElementById("postImage").value = "";
+
+            toggleFields(); 
+        }
+
+        function closeUploadModal() {
+            document.getElementById("uploadModal").classList.remove("active");
+        }
+
+        // ফর্মের ফিল্ডগুলো ডাইনামিক্যালি শো/হাইড করার ফাংশন
+        function toggleFields() {
+            let type = document.getElementById("postType").value;
+            let delField = document.getElementById("postDeliveryCharge");
+            let wpField = document.getElementById("postWhatsapp");
+            
+            if(type === 'product' && localStorage.getItem("userRole") === "admin") {
+                delField.style.display = "block";
+                wpField.style.display = "none";
+                document.getElementById("postPrice").placeholder = "পণ্যের দাম (৳)";
+            } else {
+                delField.style.display = "none";
+                wpField.style.display = "block"; // কাজের ক্ষেত্রে হোয়াটসঅ্যাপ নাম্বার চাইবে
+                document.getElementById("postPrice").placeholder = "বেতন বা মজুরি (৳)";
+            }
+        }
+
+        function savePost() {
+            let type = document.getElementById("postType").value;
+            let title = document.getElementById("postTitle").value;
+            let price = document.getElementById("postPrice").value;
+            let whatsapp = document.getElementById("postWhatsapp").value;
+            let deliveryCharge = document.getElementById("postDeliveryCharge").value;
+            let fileInput = document.getElementById("postImage");
+
+            if(!title || !price || fileInput.files.length === 0) {
+                alert("দয়া করে নাম, দাম/বেতন এবং ছবি সিলেক্ট করুন!");
+                return;
+            }
+
+            // কাজের পোস্ট হলে হোয়াটসঅ্যাপ নাম্বার চেক করা হচ্ছে
+            if(type === 'job' && !whatsapp) {
+                alert("দয়া করে যোগাযোগের জন্য হোয়াটসঅ্যাপ নাম্বার দিন!");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let reader = new FileReader();
+            
+            reader.onload = function(e) {
+                let newItem = {
+                    id: Date.now(),
+                    name: title,
+                    price: Number(price),
+                    img: e.target.result 
+                };
+
+                if(type === 'product') {
+                    newItem.deliveryCharge = Number(deliveryCharge) || 0; 
+                    productsData.push(newItem);
+                    localStorage.setItem('bdProducts', JSON.stringify(productsData));
+                } else {
+                    newItem.whatsapp = whatsapp; // কাজের ক্ষেত্রে নাম্বার সেভ হচ্ছে
+                    jobsData.push(newItem);
+                    localStorage.setItem('bdJobs', JSON.stringify(jobsData));
+                }
+
+                closeUploadModal();
+                showToast("পোস্ট সফলভাবে পাবলিশ হয়েছে!");
+                loadData();
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // --- Cart Logic ---
+        function addCart(i) {
+            let found = cart.find(x => x.index == i);
+            if(found) { found.qty++; } 
+            else { cart.push({ index: i, qty: 1 }); }
+            updateCartUI();
+            showToast("পণ্যটি কার্টে যোগ করা হয়েছে!");
+        }
+
+        function updateCartQty(cartIndex, change) {
+            if(cart[cartIndex].qty + change > 0) {
+                cart[cartIndex].qty += change;
+            } else {
+                cart.splice(cartIndex, 1);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            let totalQty = 0; 
+            let totalPrice = 0;
+            let totalDelivery = 0;
+
+            cart.forEach(x => {
+                let p = productsData[x.index];
+                totalQty += x.qty;
+                totalPrice += (p.price * x.qty);
+                totalDelivery += ((p.deliveryCharge || 0) * x.qty); 
+            });
+
+            document.getElementById("cartCount").innerText = totalQty;
+            document.getElementById("cartTotalValue").innerText = `৳${totalPrice + totalDelivery}`; 
+
+            let cartBody = document.getElementById("cartBody");
+            if(cart.length === 0) {
+                cartBody.innerHTML = `<p style="text-align:center; color:#6b7280; margin-top:50px;">আপনার কার্ট খালি!</p>`;
+                return;
+            }
+
+            cartBody.innerHTML = "";
+            cart.forEach((x, cIndex) => {
+                let p = productsData[x.index];
+                let itemDelText = (p.deliveryCharge && p.deliveryCharge > 0) ? `+ ৳${p.deliveryCharge} ডেলিভারি` : `(ফ্রি ডেলিভারি)`;
+
+                cartBody.innerHTML += `
+                <div class="cart-item">
+                    <div class="cart-item-info">
+                        <h4>${p.name}</h4>
+                        <p>৳${p.price} <span>${itemDelText}</span></p>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="updateCartQty(${cIndex}, -1)">-</button>
+                        <span>${x.qty}</span>
+                        <button class="qty-btn" onclick="updateCartQty(${cIndex}, 1)">+</button>
+                    </div>
+                </div>`;
+            });
+        }
+
+        function toggleCart() {
+            document.getElementById("cartOverlay").classList.toggle("active");
+            document.getElementById("cartPanel").classList.toggle("active");
+            updateCartUI();
+        }
+
+        // --- Payment & Address Logic ---
+        function pay(method) {
+            if(cart.length === 0) { 
+                showToast("আগে কার্টে পণ্য যোগ করুন!"); 
+                return; 
+            }
+
+            let addressInput = document.getElementById("deliveryAddress").value.trim();
+            if(addressInput === "") {
+                showToast("দয়া করে ডেলিভারি ঠিকানা দিন!");
+                document.getElementById("deliveryAddress").focus();
+                return;
+            }
+
+            let number = "01794909525";
+            let totalPrice = 0;
+            let totalDelivery = 0;
+            let text = "হ্যালো, আমি এই পণ্যগুলো কিনতে চাই:\n\n";
+            
+            cart.forEach(x => {
+                let p = productsData[x.index];
+                let itemDel = (p.deliveryCharge || 0) * x.qty;
+                
+                text += `🔸 ${p.name} (পরিমাণ: ${x.qty}) = ৳${p.price * x.qty} + ৳${itemDel} (ডেলিভারি)\n`;
+                totalPrice += (p.price * x.qty);
+                totalDelivery += itemDel;
+            });
+
+            text += `\nপণ্য বিল: ৳${totalPrice}`;
+            text += `\nমোট ডেলিভারি: ৳${totalDelivery}`;
+            text += `\nসর্বমোট বিল: ৳${totalPrice + totalDelivery}\nপেমেন্ট মেথড: ${method}`;
+            text += `\n\n📍 ডেলিভারি ঠিকানা:\n${addressInput}`;
+
+            showToast("হোয়াটসঅ্যাপে নেওয়া হচ্ছে...");
+            setTimeout(() => {
+                window.open(`https://wa.me/88${number}?text=${encodeURIComponent(text)}`);
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
